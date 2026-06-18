@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Courier 📦🛵</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght=400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0; padding: 15px;
+            background: linear-gradient(135deg, #e0f2fe, #bae6fd);
+            font-family: 'Fredoka', sans-serif;
+            display: flex; flex-direction: column;
+            align-items: center; min-height: 100vh;
+            color: #0f172a; box-sizing: border-box;
+            user-select: none;
+        }
+
+        h1 {
+            color: #ea580c; text-shadow: 2px 2px 0px #ffedd5;
+            margin: 5px 0 2px 0; font-size: 1.6rem; text-align: center;
+        }
+        
+        .mission-tag {
+            font-size: 0.85rem; color: #0369a1; margin-bottom: 15px;
+            background: #f0f9ff; padding: 6px 14px; border-radius: 20px; 
+            border: 2px solid #b9e6fe; font-weight: 700;
+            text-align: center;
+        }
+
+        /* AREA KOMPLEKS */
+        .town-grid {
+            display: flex; gap: 20px; justify-content: center;
+            width: 100%; max-width: 380px; margin-top: 10px;
+        }
+
+        .house-card {
+            background: #ffffff; border: 4px solid #f472b6; border-radius: 24px;
+            padding: 12px; flex: 1; text-align: center; cursor: pointer;
+            position: relative; transition: all 0.2s ease;
+            box-shadow: 0 8px 0 #db2777;
+            z-index: 5;
+        }
+        .house-card:active { transform: translateY(4px); box-shadow: 0 4px 0 #db2777; }
+        
+        #house1 { border-color: #f472b6; box-shadow: 0 8px 0 #db2777; }
+        #house2 { border-color: #4ade80; box-shadow: 0 8px 0 #16a34a; }
+
+        .roof {
+            width: 0; height: 0; 
+            border-left: 55px solid transparent; border-right: 55px solid transparent;
+            border-bottom: 40px solid #f43f5e; margin: -25px auto 8px auto;
+        }
+        #house2 .roof { border-bottom-color: #059669; }
+        
+        /* RUMAH KETIGA (AKHIR) */
+        .house-special {
+            background: #ffffff; border: 5px solid #ea580c; border-radius: 24px;
+            width: 190px; padding: 15px; text-align: center; cursor: pointer;
+            margin-top: 15px; display: none; position: relative; z-index: 5;
+            box-shadow: 0 10px 0 #c2410c;
+        }
+        .special-roof {
+            width: 0; height: 0; 
+            border-left: 70px solid transparent; border-right: 70px solid transparent;
+            border-bottom: 45px solid #ea580c; margin: -30px auto 8px auto;
+        }
+
+        /* TEMPAT FOTO JENDELA / ORANG MUNCUL */
+        .photo-container {
+            width: 80px; height: 80px;
+            margin: 10px auto; border-radius: 50%;
+            border: 4px solid #cbd5e1; overflow: hidden;
+            background: #f1f5f9; display: none;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .photo-container img {
+            width: 100%; height: 100%; object-fit: cover;
+        }
+        
+        /* BUBBLE CHAT */
+        .bubble-chat {
+            position: absolute; top: -85px; left: 50%; transform: translateX(-50%) scale(0);
+            background: #0f172a; color: #ffffff; padding: 10px 14px; border-radius: 16px;
+            font-size: 0.8rem; font-weight: bold; width: 140px; pointer-events: none;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.15); transform-origin: bottom center;
+            transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 20;
+        }
+        .bubble-chat::after {
+            content: ''; position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%);
+            border-width: 6px 6px 0; border-style: solid; border-color: #0f172a transparent;
+        }
+        .bubble-chat.show { transform: translateX(-50%) scale(1); }
+
+        /* TOMBOL */
+        .action-btn {
+            background: #ff7e00; color: white; border: none;
+            padding: 14px 28px; font-size: 1rem; font-weight: 700;
+            border-radius: 50px; cursor: pointer; box-shadow: 0 5px 0 #cc5200;
+            font-family: inherit; margin-top: 20px; display: none; z-index: 10;
+        }
+        .action-btn:active { transform: translateY(2px); box-shadow: 0 3px 0 #cc5200; }
+
+        .inventory-box {
+            margin-top: auto; padding: 12px; background: #fff; border: 3px dashed #cbd5e1;
+            border-radius: 20px; width: 100%; max-width: 340px; text-align: center;
+        }
+
+        /* OVERLAYS */
+        .overlay {
+            display: flex; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #e0f2fe; z-index: 999;
+            flex-direction: column; align-items: center; justify-content: center; text-align: center;
+            padding: 20px; box-sizing: border-box;
+        }
+        .start-btn {
+            background: #06b6d4; color: white; border: none; padding: 18px 36px; 
+            font-size: 1.2rem; font-weight: 700; border-radius: 50px; cursor: pointer; 
+            box-shadow: 0 6px 0 #0891b2; font-family: inherit; margin-top: 20px;
+        }
+        
+        /* FOTO TERAKHIR DIMENSI BERHASIL */
+        .win-photo {
+            width: 160px; height: 160px; border-radius: 24px;
+            border: 6px solid #4ade80; object-fit: cover;
+            margin: 15px 0; box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        /* ANIMASI */
+        .shake { animation: shakeHouse 0.3s ease; }
+        @keyframes shakeHouse {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px) rotate(-2deg); }
+            40%, 80% { transform: translateX(6px) rotate(2deg); }
+        }
+        @keyframes popIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <!-- SCREEN PEMBUKA -->
+    <div class="overlay" id="startOverlay">
+        <div style="font-size: 3.5rem;">🛵📦</div>
+        <h2 style="color: #ea580c; margin: 10px 0;">Parcel Courier Looking for owner.</h2>
+        <p style="color: #0369a1; font-size: 0.95rem; max-width: 260px; margin: 0;">
+            Tap the button to activate the motor and start searching for addresses!
+        </p>
+        <button class="start-btn" onclick="startGameNow()">START</button>
+    </div>
+
+    <h1>WRONG ADDRESS  🛵</h1>
+    <div class="mission-tag" id="missionDisplay">📍 Tugas: Ketuk rumah untuk mengantar paket "Birthday Candle"</div>
+    
+    <!-- PERUMAHAN AWAL -->
+    <div class="town-grid" id="initialTown">
+        <!-- RUMAH 1 -->
+        <div class="house-card" id="house1" onclick="visitHouse(1)">
+            <div class="bubble-chat" id="bubble1">Sape yang Pesen mpruy!</div>
+            <div class="roof"></div>
+            <div style="font-size: 2.2rem;" id="emoji1">🏠</div>
+            
+            <!-- 📸 FOTO ORANG MARAH 1 (Bisa diganti link fotomu sendiri) -->
+            <div class="photo-container" id="photoContainer1">
+                <img src="https://i.ibb.co.com/k6sMTDh8/3c1c68dd61bb4dd4f69bf1c01036b269.jpg" alt="Orang Marah 1">
+            </div>
+            
+            <div style="font-size: 0.9rem; font-weight: bold; margin-top: 5px; color: #db2777;">No. 45</div>
+        </div>
+
+        <!-- RUMAH 2 -->
+        <div class="house-card" id="house2" onclick="visitHouse(2)">
+            <div class="bubble-chat" id="bubble2">Ultah gw masi nov mpruy! lilin siape!</div>
+            <div class="roof"></div>
+            <div style="font-size: 2.2rem;" id="emoji2">🏡</div>
+            
+            <!-- 📸 FOTO ORANG MARAH 2 (Bisa diganti link fotomu sendiri) -->
+            <div class="photo-container" id="photoContainer2">
+                <img src="https://i.ibb.co.com/cXNMWG8D/2ac65a30973c6a9a1f9f53497db850a8.jpg" alt="Orang Marah 2">
+            </div>
+            
+            <div style="font-size: 0.9rem; font-weight: bold; margin-top: 5px; color: #16a34a;">No. 47</div>
+        </div>
+    </div>
+
+    <!-- TOMBOL PINDAH KOMPLEKS -->
+    <button class="action-btn" id="nextBlockBtn" onclick="unlockThirdHouse()">
+        🏃 Cari ke Kompleks Sebelah ➡️
+    </button>
+
+    <!-- RUMAH 3 (TERAKHIR) -->
+    <div class="house-special" id="house3" onclick="visitHouse(3)">
+        <div class="bubble-chat" id="bubble3" style="width: 150px; top: -85px; background: #ea580c;">THATS MY CANDLEE</div>
+        <div class="special-roof"></div>
+        <div style="font-size: 2.2rem; margin-bottom: 5px;">🏰</div>
+        <div style="font-size: 0.85rem; color: #ea580c; font-weight: bold;">RUMAH NO. 99</div>
+        
+        <div style="font-size: 0.85rem; background: #ea580c; color: white; border-radius: 12px; padding: 6px; font-weight: 700; margin-top: 10px;">
+            GIVE 📦
+        </div>
+    </div>
+
+    <!-- TAS KURIR -->
+    <div class="inventory-box">
+        <span style="font-size: 1.5rem;">📦</span> 
+        <strong style="font-size: 0.9rem; color: #ea580c;">Isi Tas Kurir:</strong>
+        <div style="font-size: 0.8rem; color: #64748b; margin-top: 3px;">Paket Ultah atas nama "Kak Ken"</div>
+    </div>
+
+    <!-- SCREEN BERHASIL / MENANG -->
+    <div class="overlay" id="winOverlay" style="display: none;">
+        <h2 style="color: #16a34a; font-size: 2.2rem; margin: 0; text-shadow: 2px 2px 0px #dcfce7;">SUCCESS</h2>
+        
+        <!-- 📸 FOTO UTAMA PAS BERHASIL (Bisa diganti link fotomu sendiri) -->
+        <img class="win-photo" src="https://i.ibb.co.com/6cq3yZHJ/b916e0282cf408a5a516874a7d8a1f5e.jpg" alt="Foto Berhasil">
+
+        <!-- Ucapan Sukses -->
+        <p style="color: #0369a1; max-width: 290px; font-size: 1.1rem; font-weight: bold; margin: 10px 0; line-height: 1.4;">
+            "Thank you for surviving this far. I appreciate all your efforts. I hope you can survive longer in this world. ㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤ
+ㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤ
+Typ /Clean in GROUPCHAT for next web ;]."
+        </p>
+        
+        <button class="start-btn" onclick="location.reload()">🔄</button>
+    </div>
+
+    <script>
+        let visitedHouses = [];
+        let house3Unlocked = false;
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx;
+
+        function startGameNow() {
+            audioCtx = new AudioContext();
+            document.getElementById('startOverlay').style.setProperty('display', 'none', 'important');
+        }
+
+        function playSound(pitch, type='triangle', duration=0.25) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(pitch, audioCtx.currentTime);
+            if(type === 'triangle') osc.frequency.linearRampToValueAtTime(pitch - 70, audioCtx.currentTime + duration);
+            gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function visitHouse(num) {
+            document.querySelectorAll('.bubble-chat').forEach(b => b.classList.remove('show'));
+            document.querySelectorAll('.house-card').forEach(h => h.classList.remove('shake'));
+
+            if (num === 1 || num === 2) {
+                playSound(num === 1 ? 220 : 180);
+                
+                const houseCard = document.getElementById(`house${num}`);
+                houseCard.classList.add('shake');
+
+                // Sembunyikan emoji rumah, ganti tampilin FOTO dalam tag img src
+                document.getElementById(`emoji${num}`).style.display = 'none';
+                document.getElementById(`photoContainer${num}`).style.display = 'block';
+
+                document.getElementById(`bubble${num}`).classList.add('show');
+
+                if (!visitedHouses.includes(num)) {
+                    visitedHouses.push(num);
+                }
+
+                if (visitedHouses.length === 2 && !house3Unlocked) {
+                    document.getElementById('missionDisplay').innerText = "❌ Salah semua! Coba cek kompleks sebelah.";
+                    document.getElementById('nextBlockBtn').style.display = 'block';
+                }
+            } 
+            else if (num === 3) {
+                playSound(523.25, 'sine', 0.4); 
+                document.getElementById('bubble3').classList.add('show');
+                
+                setTimeout(() => {
+                    document.getElementById('winOverlay').style.setProperty('display', 'flex', 'important');
+                }, 1800);
+            }
+        }
+
+        function unlockThirdHouse() {
+            house3Unlocked = true;
+            document.getElementById('nextBlockBtn').style.display = 'none';
+            document.getElementById('initialTown').style.display = 'none';
+            
+            document.getElementById('house3').style.display = 'block';
+            document.getElementById('missionDisplay').innerText = "👀 Ketuk Rumah No. 99 untuk menyerahkan paket!";
+        }
+    </script>
+</body>
+</html>
